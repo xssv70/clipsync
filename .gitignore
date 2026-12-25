@@ -1,0 +1,15 @@
+﻿_Помощник/
+*.key
+servers.json
+config_local.json
+cookies.txt
+.env
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.venv/
+logs/
+buffer/
+copies/
