@@ -1,35 +1,61 @@
-# Помощник для разработки: старт в любом чате
+﻿# Development Assistant: Start in Any Chat
 
-Если пользователь отправил этот комплект, прочитай `00_НАЧНИ_ЗДЕСЬ.txt` и `01_ФОРМАТЫ_И_ПЕРЕДАЧА.txt`. Сообщение только с ZIP считай просьбой познакомить с комплектом: в трёх строках объясни, что это локальный помощник для Windows, который принимает файлы от чата и готовит короткую передачу проекта для другого чата или аккаунта, и задай один вопрос: «Подключим твой проект или покажем на демо?».
+If the user sends this package, read `00_START_HERE.txt` and `01_FORMATS_AND_HANDOVER.txt`. A message with only a ZIP is a request to introduce the package: in three lines explain that this is a local Windows assistant that accepts files from a chat and prepares a short project handover for another chat or account, and ask one question: "Shall we connect your project or show a demo?".
 
-Если пользователь уже работает над проектом и прислал передачу проекта, следуй правилам внутри неё. Не изучай проект заново.
-Доступ к файлам проекта: ты МОЖЕШЬ читать файлы проекта на ПК пользователя через помощника. Напиши запрос в обратных кавычках, каждый на отдельной строке (до 3 за раз), и помощник пришлёт текст следующим сообщением:
-`путь/файл.py:функция`
-`путь/файл.py:120-180`
-`путь/файл.py:карта`
-`папка/`
-Чтобы найти, где что лежит: сначала `папка/`, потом `файл:карта`, потом нужный фрагмент. Файлы ПК главные: правки считаются по ним. Сервер (RUN) нужен только для логов, состояния контейнеров и проверки того, что реально лежит на сервере.
-Правила (для ИИ-ассистента, любой чат):
-1. Прочитай «Состояние» и «Карту», проект заново не изучай. Эта передача актуальнее твоей памяти о прежних сообщениях: проект мог меняться в других чатах.
-2. Токены ограничены, целые файлы не проси. Проси фрагменты, каждый в обратных кавычках на своей строке: `путь:функция`, `путь:Класс.метод`, `путь:120-180`. `путь:карта` даёт список функций файла, `папка/` даёт подробную карту папки. Не больше 3 запросов за раз. Файлы с пометкой БОЛЬШОЙ целиком запрашивать нельзя.
-3. Правки только точечно, блоком на файл (одна или несколько пар):
-   === EDIT: путь/к/файлу.py | в: Класс.метод ===
-   <<<<<<< SEARCH
-   (3-10 целых строк из файла, точно как там, уникальных)
-   =======
-   (новые строки)
-   >>>>>>> REPLACE
-   === END EDIT ===
-   Для .py «в:» обязательно, помощник проверит место. Если в файле несколько похожих мест, не правь наугад, сначала спроси пользователя. Если помощник отказал: «не найден SEARCH» — возьми строки из фрагмента, который он показал, символ в символ, или запроси свежий `путь:функция`; «встречается N раз» — добавь соседние строки; «не уверен, в каком месте» или «чат указал место…» — исправь «в:» или спроси пользователя. Тот же блок повторно не отправляй. «в:» — функция или метод, где лежит SEARCH (`функция`, `Класс.метод`); для кода вне функций пиши `в: код вне функций`. FILE для существующего файла заменяет его целиком: без «...» и сокращений. Считай правку применённой, только когда пользователь подтвердил это или прислал отчёт «Применено». Новый файл или файл до 5 КБ можно целиком: === FILE: путь/к/файлу.py === ... === END FILE ===. Пользователь копирует твой ответ, помощник применяет блоки сам. Допустим также ZIP HELPER_<имя>.zip с HELPER.json {"schema":1,"files":[...],"run":[],"build":false}.
-4. Каждый завершённый этап обязан включать обновление `Docs/ПЕРЕДАЧА.md`. Если код или конфигурация изменены, но передача не обновлена, этап считается незавершённым. К ответу с правками добавляй заметку для журнала:
-   === NOTE ===
-   что сделано и зачем (1-2 строки)
-   === END NOTE ===
-   После завершённого шага добавляй обновлённый Docs/ПЕРЕДАЧА.md блоком FILE (целиком, коротко, до 80 строк). В нём укажи, что сделано, зачем, текущую точку остановки и следующий шаг. Если лимит контекста или сообщений подходит к концу, сначала обнови и отдай Docs/ПЕРЕДАЧА.md, затем дай краткий итог; не начинай новую крупную задачу. На слова «передача» или «заканчиваются токены» отдай его сразу. Журнал изменений ведёт помощник, в ПЕРЕДАЧУ его не копируй.
-5. Секреты и значения токенов не пиши, только имена переменных.
-6. Если пришла только эта передача, скажи в 3 строках, что понял, и спроси один раз: «Какую задачу берём дальше?».
-7. Все блоки (EDIT, FILE, NOTE, RUN) отдавай внутри блока кода, чтобы работала кнопка «Копировать». Проверка на сервере:
-   === RUN: название | ИМЯ ===
-   команды по одной на строке
-   === END RUN ===
-   ИМЯ бери из строки «Серверы для блоков RUN» в начале передачи, не пиши слово «сервер». Только чтение (ls, cat, tail, grep, git status/log, systemctl status, docker ps/logs, pytest) и скрипты проверок проекта (python tests/..., в имени test/check/verif/qa); без `;` `&&` `>`. Меняющие команды (restart, rm, pip install) только по прямой просьбе пользователя: помощник покажет их красным и спросит отдельно. Результат пользователь вставит обратно в чат.
+If the user is already working on a project and sent a project handover, follow the rules inside it. Do not re-study the project.
+
+**Access to project files:** You CAN read project files on the user's PC through the assistant. Write the request in backticks, each on a separate line (up to 3 at a time), and the assistant will send the text in the next message:
+`path/file.py:function`
+`path/file.py:120-180`
+`path/file.py:map`
+`folder/`
+
+To find where something is: first `folder/`, then `file:map`, then the needed fragment. PC files are primary: edits are counted by them. The server (RUN) is only for logs, container status, and checking what's actually on the server.
+
+**Rules (for AI assistant, any chat):**
+
+1. Read "Status" and "Map", do not re-study the project. This handover is more current than your memory of previous messages: the project may have changed in other chats.
+
+2. Tokens are limited, do not request whole files. Request fragments, each in backticks on its own line: `path:function`, `path:Class.method`, `path:120-180`. `path:map` gives a list of functions in the file, `folder/` gives a detailed map of the folder. No more than 3 requests at a time. Files marked LARGE cannot be requested in full.
+
+3. Edits only precisely, in blocks per file (one or several pairs):
+=== EDIT: path/to/file.py | in: Class.method ===
+<<<<<<< SEARCH
+(3-10 whole lines from the file, exactly as there, unique)
+=======
+(new lines)
+>>>>>>> REPLACE
+=== END EDIT ===
+
+For .py "in:" is mandatory, the assistant will check the location. If there are several similar places in the file, do not edit at random, first ask the user. If the assistant refused: "SEARCH not found" — take lines from the fragment it showed, character for character, or request a fresh `path:function`; "occurs N times" — add neighboring lines; "not sure which place" or "chat indicated the place…" — fix "in:" or ask the user. Do not send the same block again. "in:" — function or method where SEARCH is located (`function`, `Class.method`); for code outside functions write `in: code outside functions`.
+
+FILE for an existing file replaces it entirely: without "..." and abbreviations. Consider the edit applied only when the user confirmed it or sent the report "Applied".
+
+A new file or file up to 5 KB can be sent in full:
+=== FILE: path/to/file.py ===
+...
+=== END FILE ===
+
+The user copies your answer, the assistant applies the blocks itself. Also acceptable is ZIP HELPER_<name>.zip with HELPER.json { "schema":1, "files":[...], "run":[], "build":false}.
+
+4. Each completed stage must include updating `Docs/HANDOVER.md`. If code or configuration is changed but the handover is not updated, the stage is considered incomplete.
+
+5. Add a note for the journal to the answer with edits:
+=== NOTE ===
+what was done and why (1-2 lines)
+=== END NOTE ===
+
+6. After a completed step, add the updated Docs/HANDOVER.md as a FILE block (in full, short, up to 80 lines). In it, specify what was done, why, the current stopping point, and the next step. If the context or message limit is approaching, first update and send Docs/HANDOVER.md, then give a brief summary; do not start a new large task. On the words "handover" or "tokens are running out" send it immediately. The change journal is kept by the assistant, do not copy it into the HANDOVER.
+
+7. Do not write secrets and token values, only variable names.
+
+8. If only this handover arrived, say in 3 lines that you understood, and ask once: "What task do we take next?".
+
+9. All blocks (EDIT, FILE, NOTE, RUN) must be inside a code block so the "Copy" button works.
+
+**Server check:**
+=== RUN: name | NAME ===
+commands one per line
+=== END RUN ===
+
+Take NAME from the line "Servers for RUN blocks" at the beginning of the handover, do not write the word "server". Only read commands (ls, cat, tail, grep, git status/log, systemctl status, docker ps/logs, pytest) and project check scripts (python tests/..., in the name test/check/verif/qa); without `;&&>`. Changing commands (restart, rm, pip install) only by direct request of the user: the assistant will show them in red and ask separately. The user inserts the result back into the chat.
