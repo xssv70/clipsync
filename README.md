@@ -40,3 +40,13 @@ Runs 100% locally. Never sends your code anywhere. Clipboard watcher and server 
 ## License
 
 MIT — free forever.
+
+## A note from the author
+
+I built this assistant myself, learning as I went — mostly from my own mistakes. I am not a professional developer. I started from zero and figured things out step by step, often the hard way.
+
+Because of that, some parts are still rough: a few status messages are in Russian even when you switch to English, and some features could be nicer. The project name you see in the header is just the folder name of whoever is using it — not a bug.
+
+I am sharing it anyway, because it genuinely helps me every day, and maybe it will help you too. Try it, break it, tell me what is missing. If something does not translate or work right — open an issue, or just fix it yourself. That is the whole point of open source.
+
+Be kind — I am learning too.
